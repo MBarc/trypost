@@ -216,11 +216,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     /**
      * Whether unlinking this provider still leaves the user a way to sign in:
-     * a password or another connected provider.
+     * a password (while password sign-in is on) or another connected provider.
      */
     public function canDisconnectFrom(SocialAuthProvider $provider): bool
     {
-        if ($this->password) {
+        if ($this->password && config('trypost.password_auth_enabled')) {
             return true;
         }
 

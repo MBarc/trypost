@@ -45,6 +45,8 @@ const PROVIDER_ENABLED_PROPS: Record<SocialProvider, string> = {
     discord: 'discordAuthEnabled',
 };
 
+const passwordAuthEnabled = page.props.passwordAuthEnabled !== false;
+
 const providerEnabled = (provider: SocialProvider): boolean =>
     Boolean(page.props[PROVIDER_ENABLED_PROPS[provider]]);
 </script>
@@ -52,6 +54,7 @@ const providerEnabled = (provider: SocialProvider): boolean =>
 <template>
     <div class="flex flex-col gap-10">
         <SettingsSection
+            v-if="passwordAuthEnabled"
             :title="
                 hasPassword
                     ? $t('settings.profile.password.update_title')
@@ -141,7 +144,7 @@ const providerEnabled = (provider: SocialProvider): boolean =>
             </Form>
         </SettingsSection>
 
-        <Separator />
+        <Separator v-if="passwordAuthEnabled" />
 
         <SettingsSection
             :title="$t('settings.profile.providers.title')"

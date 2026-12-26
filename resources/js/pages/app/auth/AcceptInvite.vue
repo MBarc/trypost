@@ -114,6 +114,7 @@ const accessKey = computed(() =>
                         </Link>
                     </Button>
                     <Button
+                        v-if="$page.props.passwordAuthEnabled !== false"
                         as-child
                         variant="outline"
                         class="w-full bg-card"

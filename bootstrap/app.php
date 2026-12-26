@@ -7,6 +7,7 @@ use App\Http\Middleware\Admin\EnsureAdminEnabled;
 use App\Http\Middleware\Api\LoadWorkspaceFromToken;
 use App\Http\Middleware\App\CaptureOffer;
 use App\Http\Middleware\App\EnsureRegistrationEnabled;
+use App\Http\Middleware\App\EnsurePasswordAuthEnabled;
 use App\Http\Middleware\App\HandleInertiaRequests;
 use App\Http\Middleware\App\RestrictBlockedUserAccess;
 use App\Http\Middleware\App\SetLocale;
@@ -48,6 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'workspace.token' => LoadWorkspaceFromToken::class,
             'registration.enabled' => EnsureRegistrationEnabled::class,
+            'password.enabled' => EnsurePasswordAuthEnabled::class,
         ]);
 
         $middleware->preventRequestForgery(except: [

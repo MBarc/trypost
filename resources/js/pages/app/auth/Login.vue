@@ -41,6 +41,10 @@ const togglePasswordVisibility = (): void => {
 
 const page = usePage();
 const isSelfHosted = computed(() => Boolean(page.props.selfHosted));
+// PASSWORD_AUTH_ENABLED off: only the social buttons, no email form or sign-up link.
+const passwordAuthEnabled = computed(
+    () => page.props.passwordAuthEnabled !== false,
+);
 const pageErrors = usePageErrors();
 </script>
 
@@ -53,9 +57,14 @@ const pageErrors = usePageErrors();
         <Head :title="$t('auth.login.page_title')" />
 
         <div class="flex flex-col gap-6">
-            <SocialLogin mode="login" :invite="invite" />
+            <SocialLogin
+                mode="login"
+                :invite="invite"
+                :hide-divider="!passwordAuthEnabled"
+            />
 
             <Form
+                v-if="passwordAuthEnabled"
                 v-bind="store.form()"
                 :reset-on-success="['password']"
                 v-slot="{ errors, processing }"
@@ -169,7 +178,7 @@ const pageErrors = usePageErrors();
             </Form>
 
             <p
-                v-if="!isSelfHosted"
+                v-if="passwordAuthEnabled && !isSelfHosted"
                 class="text-center text-sm text-muted-foreground"
             >
                 {{ $t('auth.login.no_account') }}

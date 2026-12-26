@@ -465,7 +465,7 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('app.profile.destroy');
 
     Route::put('settings/profile/password', [PasswordController::class, 'update'])
-        ->middleware('throttle:6,1')
+        ->middleware(['password.enabled', 'throttle:6,1'])
         ->name('app.profile.password.update');
     Route::delete('settings/profile/sessions', [SessionController::class, 'destroyOthers'])
         ->name('app.profile.sessions.destroy-others');

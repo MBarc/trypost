@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Auth;
 
+use App\Actions\Auth\JoinDiscordWorkspace;
 use App\Actions\Auth\VerifyDiscordMembership;
+use App\Actions\Invite\SettleAfterInvite;
 use App\Actions\User\CreateUser;
 use App\Enums\Auth\SocialAuthProvider;
 use App\Http\Controllers\Auth\Concerns\PreservesAttributionParameters;
@@ -125,9 +127,19 @@ class DiscordAuthController extends Controller
         return redirect()->intended(route('app.calendar'));
     }
 
+    /**
+     * Registers like GitHub (an invite, or open sign-up when not self-hosted).
+     * With DISCORD_AUTH_JOIN_WORKSPACE_ID set, a member of an allowed server
+     * needs no invite: they join that workspace, since being in the server is
+     * what admits them.
+     */
     private function registerNewUser(SocialiteUser $discordUser): RedirectResponse
     {
-        $invite = $this->resolveInviteForRegistration();
+        $joinWorkspace = JoinDiscordWorkspace::workspace();
+
+        $invite = $joinWorkspace
+            ? Invite::fromId($this->retrieveInvite())
+            : $this->resolveInviteForRegistration();
 
         if ($redirect = $this->inviteEmailMismatchRedirect($invite, $discordUser->getEmail())) {
             return $redirect;
@@ -136,12 +148,14 @@ class DiscordAuthController extends Controller
         $attributionParameters = $this->retrieveAttributionParameters();
         $preferences = $this->retrieveSignupPreferences();
 
+        $joinsWorkspace = $invite === null && $joinWorkspace !== null;
+
         $user = CreateUser::execute([
             'name' => data_get($discordUser->getRaw(), 'global_name') ?? $discordUser->getName() ?? explode('@', $discordUser->getEmail())[0],
             'email' => $discordUser->getEmail(),
             'discord_id' => (string) $discordUser->getId(),
             'email_verified_at' => now(),
-            'is_invite' => $invite !== null,
+            'is_invite' => $invite !== null || $joinsWorkspace,
             'registration_ip' => request()->ip(),
             'locale' => data_get($preferences, 'locale'),
             'timezone' => data_get($preferences, 'timezone'),
@@ -155,6 +169,12 @@ class DiscordAuthController extends Controller
 
         if ($invite) {
             return redirect()->route('app.invites.show', $invite);
+        }
+
+        if ($joinsWorkspace) {
+            $result = JoinDiscordWorkspace::execute($user, $joinWorkspace);
+
+            return SettleAfterInvite::flashAndRedirect($user, $result->flashBanner(), $result->flashStyle());
         }
 
         return redirect()->route('app.welcome');
