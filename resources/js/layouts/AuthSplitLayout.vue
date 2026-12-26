@@ -17,7 +17,7 @@ const widthClass = {
     md: 'max-w-xl',
 } as const;
 
-withDefaults(
+const props = withDefaults(
     defineProps<{
         title?: string;
         description?: string;
@@ -37,6 +37,10 @@ withDefaults(
 const page = usePage();
 
 const isGuest = computed(() => !(page.props.auth as Auth).user);
+// AUTH_SHOW_REVIEWS off drops the reviews panel; the form then stands alone, centred.
+const showPanel = computed(
+    () => props.panel && page.props.authShowReviews !== false,
+);
 const { locale, languages } = useGuestLocale();
 
 const reviews = REVIEWS.map((review, index) => ({
@@ -57,7 +61,7 @@ const loopedReviews = [
     <div
         :class="[
             'grid min-h-svh grid-cols-1 bg-muted',
-            panel ? 'lg:grid-cols-2' : '',
+            showPanel ? 'lg:grid-cols-2' : '',
         ]"
     >
         <div
@@ -126,7 +130,7 @@ const loopedReviews = [
         </div>
 
         <div
-            v-if="panel"
+            v-if="showPanel"
             class="hidden p-8 ps-0 lg:sticky lg:top-0 lg:block lg:h-svh lg:self-start"
         >
             <div

@@ -122,6 +122,8 @@ class HandleInertiaRequests extends Middleware
             ],
             'languages' => fn (): array => Locale::options(),
             'aiEnabled' => fn (): bool => filled(config('ai.providers.'.config('ai.default').'.key')),
+            'passwordAuthEnabled' => fn (): bool => (bool) config('trypost.password_auth_enabled'),
+            'authShowReviews' => fn (): bool => (bool) config('trypost.auth_show_reviews'),
             'googleAuthEnabled' => fn (): bool => SocialAuthProvider::Google->isEnabled(),
             'githubAuthEnabled' => fn (): bool => SocialAuthProvider::GitHub->isEnabled(),
             'discordAuthEnabled' => fn (): bool => SocialAuthProvider::Discord->isEnabled(),

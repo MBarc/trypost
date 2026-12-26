@@ -515,6 +515,16 @@ return [
         ],
     ],
 
+    /*
+    | Email and password sign-in. Off, only the social providers sign people in:
+    | login, registration and password reset routes return 404 and their forms
+    | are hidden. Keep a social provider enabled before turning this off.
+    */
+    'password_auth_enabled' => (bool) env('PASSWORD_AUTH_ENABLED', true),
+
+    // The reviews panel beside the login and register forms.
+    'auth_show_reviews' => (bool) env('AUTH_SHOW_REVIEWS', true),
+
     'google_auth_enabled' => env('GOOGLE_AUTH_ENABLED', false),
 
     'github_auth_enabled' => env('GITHUB_AUTH_ENABLED', false),
@@ -529,6 +539,13 @@ return [
     'discord_auth_allowed_guild_ids' => ConfigEnvironment::commaSeparated('DISCORD_ALLOWED_GUILD_IDS'),
 
     'discord_auth_allowed_role_ids' => ConfigEnvironment::commaSeparated('DISCORD_ALLOWED_ROLE_IDS'),
+
+    /*
+    | A workspace that allowed Discord members join on their first sign-in, as a
+    | member (not an admin), without an invite and even when self-hosted. Unset,
+    | a new Discord user needs an invite like every other sign-up.
+    */
+    'discord_auth_join_workspace_id' => env('DISCORD_AUTH_JOIN_WORKSPACE_ID'),
 
     /*
     |--------------------------------------------------------------------------
