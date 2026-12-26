@@ -62,6 +62,10 @@ return [
     'github_login' => 'Inloggen met GitHub',
     'github_signup' => 'Aanmelden met GitHub',
     'github_email_unavailable' => 'Kan je e-mailadres niet ophalen van GitHub. Maak je GitHub-e-mailadres openbaar of verleen de e-mailscope en probeer het opnieuw.',
+    'discord_login' => 'Inloggen met Discord',
+    'discord_signup' => 'Aanmelden met Discord',
+    'discord_email_unverified' => 'Discord heeft je e-mailadres niet bevestigd. Verifieer je e-mail in de instellingen van Discord en probeer het opnieuw.',
+    'discord_not_member' => 'Je Discord-account mag hier niet inloggen. Word lid van de vereiste Discord-server (met de vereiste rol) en probeer het opnieuw.',
 
     'login' => [
         'title' => 'Inloggen bij TryPost',

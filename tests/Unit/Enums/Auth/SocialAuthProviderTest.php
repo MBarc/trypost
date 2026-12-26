@@ -10,6 +10,9 @@ test('social auth provider has values and labels', function () {
 
     expect(SocialAuthProvider::GitHub->value)->toBe('github');
     expect(SocialAuthProvider::GitHub->label())->toBe('GitHub');
+
+    expect(SocialAuthProvider::Discord->value)->toBe('discord');
+    expect(SocialAuthProvider::Discord->label())->toBe('Discord');
 });
 
 test('isEnabled reflects the matching config key', function () {
@@ -22,3 +25,13 @@ test('isEnabled reflects the matching config key', function () {
 test('tryFrom returns null for an unknown provider', function () {
     expect(SocialAuthProvider::tryFrom('twitter'))->toBeNull();
 });
+
+test('discord is enabled only with at least one allowed server', function (bool $enabled, array $guildIds, bool $expected) {
+    config(['trypost.discord_auth_enabled' => $enabled, 'trypost.discord_auth_allowed_guild_ids' => $guildIds]);
+
+    expect(SocialAuthProvider::Discord->isEnabled())->toBe($expected);
+})->with([
+    'enabled with a server' => [true, ['guild-1'], true],
+    'enabled without a server fails closed' => [true, [], false],
+    'disabled with a server' => [false, ['guild-1'], false],
+]);

@@ -6,10 +6,11 @@ use App\Enums\Auth\SocialAuthProvider;
 use App\Models\User;
 
 test('isConnectedTo reflects whether the provider id column is set', function () {
-    $user = User::factory()->make(['google_id' => 'g-123', 'github_id' => null]);
+    $user = User::factory()->make(['google_id' => 'g-123', 'github_id' => null, 'discord_id' => 'dc-123']);
 
     expect($user->isConnectedTo(SocialAuthProvider::Google))->toBeTrue();
     expect($user->isConnectedTo(SocialAuthProvider::GitHub))->toBeFalse();
+    expect($user->isConnectedTo(SocialAuthProvider::Discord))->toBeTrue();
 });
 
 test('firstName returns the first token of the display name', function (string $name, string $expected) {

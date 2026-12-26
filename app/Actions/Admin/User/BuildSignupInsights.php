@@ -26,7 +26,7 @@ class BuildSignupInsights
     /** Every cohort gets the same days to pay, so a recent one compares fairly with an older one. */
     public const int CONVERSION_DAYS = 14;
 
-    private const array OWNER_COLUMNS = ['users.id', 'users.account_id', 'users.created_at', 'users.persona', 'users.goals', 'users.previous_software', 'users.referral_source', 'users.google_id', 'users.github_id', 'users.password'];
+    private const array OWNER_COLUMNS = ['users.id', 'users.account_id', 'users.created_at', 'users.persona', 'users.goals', 'users.previous_software', 'users.referral_source', 'users.google_id', 'users.github_id', 'users.discord_id', 'users.password'];
 
     /**
      * `sign_in_methods` holds the ways each owner can sign in now, not how

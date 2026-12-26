@@ -70,6 +70,7 @@ use Laravel\Nightwatch\Records\Query;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GoogleProvider;
 use PostHog\PostHog;
+use SocialiteProviders\Discord\Provider as DiscordAuthProvider;
 use SocialiteProviders\Facebook\FacebookExtendSocialite;
 use SocialiteProviders\LinkedIn\LinkedInExtendSocialite;
 use SocialiteProviders\Manager\SocialiteWasCalled;
@@ -323,6 +324,11 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(SocialiteWasCalled::class, PinterestExtendSocialite::class);
         Event::listen(SocialiteWasCalled::class, function (SocialiteWasCalled $event): void {
             $event->extendSocialite('tiktok', TikTokProvider::class);
+        });
+
+        // Discord Auth (login/signup) - separate from the 'discord' channel bot flow
+        Event::listen(SocialiteWasCalled::class, function (SocialiteWasCalled $event): void {
+            $event->extendSocialite('discord-auth', DiscordAuthProvider::class);
         });
     }
 

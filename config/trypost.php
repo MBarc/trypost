@@ -520,6 +520,17 @@ return [
     'github_auth_enabled' => env('GITHUB_AUTH_ENABLED', false),
 
     /*
+    | Discord sign-in only admits members of these servers (and, when roles are
+    | listed, members holding one of those roles in one of the servers). With no
+    | server listed, Discord sign-in stays off even when enabled: it fails closed.
+    */
+    'discord_auth_enabled' => env('DISCORD_AUTH_ENABLED', false),
+
+    'discord_auth_allowed_guild_ids' => ConfigEnvironment::commaSeparated('DISCORD_ALLOWED_GUILD_IDS'),
+
+    'discord_auth_allowed_role_ids' => ConfigEnvironment::commaSeparated('DISCORD_ALLOWED_ROLE_IDS'),
+
+    /*
     |--------------------------------------------------------------------------
     | Social Platforms
     |--------------------------------------------------------------------------

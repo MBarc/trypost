@@ -62,6 +62,10 @@ return [
     'github_login' => 'GitHub ile giriş yap',
     'github_signup' => 'GitHub ile kayıt ol',
     'github_email_unavailable' => 'GitHub\'dan e-postanız alınamadı. GitHub e-postanızı herkese açık yapın veya e-posta iznini verin, ardından tekrar deneyin.',
+    'discord_login' => 'Discord ile giriş yap',
+    'discord_signup' => 'Discord ile kayıt ol',
+    'discord_email_unverified' => 'Discord e-posta adresini doğrulamadı. E-postanı Discord ayarlarından doğrula ve tekrar dene.',
+    'discord_not_member' => 'Discord hesabının burada oturum açma izni yok. Gerekli Discord sunucusuna (gerekli rolle) katıl ve tekrar dene.',
 
     'login' => [
         'title' => 'TryPost\'a giriş yapın',

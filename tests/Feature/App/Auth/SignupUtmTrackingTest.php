@@ -350,3 +350,40 @@ test('existing github user login consumes the utm session and skips signup succe
 
     expect(session()->get('attribution_parameters'))->toBeNull();
 });
+
+test('discord registration saves utm parameters captured before the oauth round-trip', function () {
+    enableDiscordAuth();
+    $utms = [
+        'utm_source' => 'discord',
+        'utm_medium' => 'community',
+        'utm_campaign' => 'server-launch',
+    ];
+
+    $this->get(route('auth.discord.redirect', $utms));
+
+    fakeDiscordGuilds();
+    fakeDiscordSocialite('dc-utm', 'discord-utm@example.com', name: 'Discord UTM');
+
+    $this->get(route('auth.discord.callback'))
+        ->assertRedirect(route('app.welcome', absolute: false));
+
+    $this->assertDatabaseHas('users', [
+        'email' => 'discord-utm@example.com',
+        ...$utms,
+        'utm_term' => null,
+        'utm_content' => null,
+    ]);
+});
+
+test('discord registration captures the requesting ip address', function () {
+    enableDiscordAuth();
+    fakeDiscordGuilds();
+    fakeDiscordSocialite('dc-ip', 'discord-ip@example.com', name: 'Discord IP');
+
+    $this->get(route('auth.discord.callback'));
+
+    $user = User::where('email', 'discord-ip@example.com')->first();
+
+    expect($user->registration_ip)->not->toBeNull();
+    expect($user->discord_id)->toBe('dc-ip');
+});

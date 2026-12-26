@@ -10,6 +10,7 @@ enum SignInMethod: string
 {
     case Google = 'google';
     case GitHub = 'github';
+    case Discord = 'discord';
     case Email = 'email';
 
     /** @return list<self> */
@@ -25,6 +26,10 @@ enum SignInMethod: string
             $methods[] = self::GitHub;
         }
 
+        if (filled($user->discord_id)) {
+            $methods[] = self::Discord;
+        }
+
         if (filled($user->password)) {
             $methods[] = self::Email;
         }
@@ -37,6 +42,7 @@ enum SignInMethod: string
         return match ($this) {
             self::Google => 'Google',
             self::GitHub => 'GitHub',
+            self::Discord => 'Discord',
             self::Email => 'Email and password',
         };
     }

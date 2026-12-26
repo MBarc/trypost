@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\App\Settings;
 
+use App\Actions\Auth\VerifyDiscordMembership;
 use App\Enums\Auth\SocialAuthProvider;
 use App\Http\Controllers\App\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +22,7 @@ class ConnectedAccountController extends Controller
         return match ($socialProvider) {
             SocialAuthProvider::Google => Socialite::driver('google-auth')->redirect(),
             SocialAuthProvider::GitHub => Socialite::driver('github')->scopes(['read:user', 'user:email'])->redirect(),
+            SocialAuthProvider::Discord => Socialite::driver('discord-auth')->scopes(VerifyDiscordMembership::scopes())->redirect(),
         };
     }
 

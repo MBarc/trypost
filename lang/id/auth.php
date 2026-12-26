@@ -62,6 +62,10 @@ return [
     'github_login' => 'Masuk dengan GitHub',
     'github_signup' => 'Daftar dengan GitHub',
     'github_email_unavailable' => 'Kami tidak bisa mengambil emailmu dari GitHub. Jadikan email GitHub-mu publik atau berikan izin akses email, lalu coba lagi.',
+    'discord_login' => 'Masuk dengan Discord',
+    'discord_signup' => 'Daftar dengan Discord',
+    'discord_email_unverified' => 'Discord tidak mengonfirmasi alamat email Anda. Verifikasi email Anda di pengaturan Discord, lalu coba lagi.',
+    'discord_not_member' => 'Akun Discord Anda tidak diizinkan masuk di sini. Bergabunglah dengan server Discord yang diwajibkan (dengan peran yang diwajibkan), lalu coba lagi.',
 
     'login' => [
         'title' => 'Masuk ke TryPost',

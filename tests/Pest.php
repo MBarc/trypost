@@ -51,6 +51,8 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Laravel\Cashier\Events\WebhookReceived;
 use Laravel\Mcp\Server\Testing\TestResponse as McpTestResponse;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as SocialiteUser;
 use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
 use Stripe\HttpClient\CurlClient;
@@ -1727,4 +1729,55 @@ function completeWelcomeThroughSoftware(User $user): void
 {
     completeWelcomeThroughGoals($user);
     $user->update(['previous_software' => PreviousSoftware::Buffer->value]);
+}
+
+/**
+ * Turns Discord sign-in on for the test, restricted to the given servers
+ * (and roles, when listed), as an install with DISCORD_ALLOWED_GUILD_IDS.
+ *
+ * @param  list<string>  $guildIds
+ * @param  list<string>  $roleIds
+ */
+function enableDiscordAuth(array $guildIds = ['guild-allowed'], array $roleIds = []): void
+{
+    config([
+        'trypost.discord_auth_enabled' => true,
+        'trypost.discord_auth_allowed_guild_ids' => $guildIds,
+        'trypost.discord_auth_allowed_role_ids' => $roleIds,
+        'services.discord-auth.client_id' => 'discord-client-id',
+        'services.discord-auth.client_secret' => 'discord-client-secret',
+        'services.discord-auth.redirect' => 'https://app.trypost.test/auth/discord/callback',
+    ]);
+}
+
+/**
+ * Fakes Discord's /users/@me/guilds: the servers the signed-in user is in.
+ *
+ * @param  list<string>  $guildIds
+ */
+function fakeDiscordGuilds(array $guildIds = ['guild-allowed']): void
+{
+    Http::fake([
+        'discord.com/api/v10/users/@me/guilds?*' => Http::response(collect($guildIds)->map(fn (string $id): array => ['id' => $id, 'name' => "Server {$id}"])->all()),
+    ]);
+}
+
+/**
+ * The Socialite user the `discord-auth` driver returns from the callback.
+ */
+function fakeDiscordSocialite(string $id, ?string $email, bool $verified = true, string $name = 'Discord User'): SocialiteUser
+{
+    $socialiteUser = (new SocialiteUser)->setRaw(['id' => $id, 'email' => $email, 'verified' => $verified])->map([
+        'id' => $id,
+        'nickname' => $name,
+        'name' => $name,
+        'email' => $email,
+    ]);
+    $socialiteUser->token = 'discord-user-token';
+
+    Socialite::shouldReceive('driver')->with('discord-auth')->andReturn($driver = Mockery::mock());
+    $driver->shouldReceive('scopes')->andReturnSelf();
+    $driver->shouldReceive('user')->andReturn($socialiteUser);
+
+    return $socialiteUser;
 }

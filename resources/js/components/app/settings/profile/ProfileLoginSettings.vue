@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, usePage } from '@inertiajs/vue3';
+import Discord from '@thesvg/vue/discord';
 import Github from '@thesvg/vue/github';
 import Google from '@thesvg/vue/google';
 import { ref } from 'vue';
@@ -38,12 +39,14 @@ const clearNewPassword = (): void => {
 };
 
 const page = usePage();
+const PROVIDER_ENABLED_PROPS: Record<SocialProvider, string> = {
+    google: 'googleAuthEnabled',
+    github: 'githubAuthEnabled',
+    discord: 'discordAuthEnabled',
+};
+
 const providerEnabled = (provider: SocialProvider): boolean =>
-    Boolean(
-        page.props[
-            provider === 'google' ? 'googleAuthEnabled' : 'githubAuthEnabled'
-        ],
-    );
+    Boolean(page.props[PROVIDER_ENABLED_PROPS[provider]]);
 </script>
 
 <template>
@@ -156,6 +159,12 @@ const providerEnabled = (provider: SocialProvider): boolean =>
                             aria-hidden="true"
                             class="size-7 shrink-0"
                             data-testid="connected-account-icon-google"
+                        />
+                        <Discord
+                            v-else-if="account.provider === 'discord'"
+                            aria-hidden="true"
+                            class="size-7 shrink-0 text-[#5865f2]"
+                            data-testid="connected-account-icon-discord"
                         />
                         <Github
                             v-else

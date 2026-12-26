@@ -50,6 +50,10 @@ return [
     'github_login' => 'Iniciar sesión con GitHub',
     'github_signup' => 'Registrarse con GitHub',
     'github_email_unavailable' => 'No fue posible obtener tu correo de GitHub. Haz tu correo público en GitHub o concede el permiso de correo y vuelve a intentar.',
+    'discord_login' => 'Iniciar sesión con Discord',
+    'discord_signup' => 'Registrarse con Discord',
+    'discord_email_unverified' => 'Discord no confirmó tu dirección de correo. Verifica tu correo en los ajustes de Discord e inténtalo de nuevo.',
+    'discord_not_member' => 'Tu cuenta de Discord no tiene permiso para iniciar sesión aquí. Únete al servidor de Discord requerido (con el rol requerido) e inténtalo de nuevo.',
 
     'login' => [
         'title' => 'Inicia sesión en TryPost',

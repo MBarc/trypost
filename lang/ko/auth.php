@@ -62,6 +62,10 @@ return [
     'github_login' => 'GitHub으로 로그인',
     'github_signup' => 'GitHub으로 가입하기',
     'github_email_unavailable' => 'GitHub에서 이메일을 가져올 수 없습니다. GitHub 이메일을 공개로 설정하거나 이메일 권한을 부여한 후 다시 시도하세요.',
+    'discord_login' => 'Discord으로 로그인',
+    'discord_signup' => 'Discord으로 가입하기',
+    'discord_email_unverified' => 'Discord에서 이메일 주소가 인증되지 않았습니다. Discord 설정에서 이메일을 인증한 후 다시 시도하세요.',
+    'discord_not_member' => '이 Discord 계정으로는 여기에 로그인할 수 없습니다. 필요한 Discord 서버에 (필요한 역할로) 참여한 후 다시 시도하세요.',
 
     'login' => [
         'title' => 'TryPost에 로그인',

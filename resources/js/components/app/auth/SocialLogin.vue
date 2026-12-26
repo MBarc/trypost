@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
+import Discord from '@thesvg/vue/discord';
 import Github from '@thesvg/vue/github';
 import Google from '@thesvg/vue/google';
 import { computed } from 'vue';
@@ -7,6 +8,7 @@ import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
 import { useGuestLocale } from '@/composables/app/useGuestLocale';
 import { detectPreferences } from '@/lib/app/detectPreferences';
+import { redirect as discordRedirect } from '@/routes/auth/discord';
 import { redirect as githubRedirect } from '@/routes/auth/github';
 import { redirect as googleRedirect } from '@/routes/auth/google';
 
@@ -22,7 +24,10 @@ const props = withDefaults(
 const page = usePage();
 const googleEnabled = computed(() => Boolean(page.props.googleAuthEnabled));
 const githubEnabled = computed(() => Boolean(page.props.githubAuthEnabled));
-const hasSocial = computed(() => googleEnabled.value || githubEnabled.value);
+const discordEnabled = computed(() => Boolean(page.props.discordAuthEnabled));
+const hasSocial = computed(
+    () => googleEnabled.value || githubEnabled.value || discordEnabled.value,
+);
 
 const detected = detectPreferences();
 const { signupLocale } = useGuestLocale();
@@ -40,6 +45,7 @@ const query = computed(() => {
 
 const googleUrl = computed(() => googleRedirect.url({ query: query.value }));
 const githubUrl = computed(() => githubRedirect.url({ query: query.value }));
+const discordUrl = computed(() => discordRedirect.url({ query: query.value }));
 </script>
 
 <template>
@@ -77,6 +83,22 @@ const githubUrl = computed(() => githubRedirect.url({ query: query.value }));
                     mode === 'login'
                         ? $t('auth.github_login')
                         : $t('auth.github_signup')
+                }}
+            </Button>
+
+            <Button
+                v-if="discordEnabled"
+                data-testid="social-login-discord"
+                variant="outline"
+                class="w-full bg-card"
+                as="a"
+                :href="discordUrl"
+            >
+                <Discord aria-hidden="true" class="size-4 text-[#5865f2]" />
+                {{
+                    mode === 'login'
+                        ? $t('auth.discord_login')
+                        : $t('auth.discord_signup')
                 }}
             </Button>
         </div>

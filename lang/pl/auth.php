@@ -62,6 +62,10 @@ return [
     'github_login' => 'Zaloguj się przez GitHub',
     'github_signup' => 'Zarejestruj się przez GitHub',
     'github_email_unavailable' => 'Nie udało się pobrać Twojego adresu e-mail z GitHuba. Ustaw swój adres e-mail w GitHubie jako publiczny lub przyznaj uprawnienie do e-maila, a następnie spróbuj ponownie.',
+    'discord_login' => 'Zaloguj się przez Discord',
+    'discord_signup' => 'Zarejestruj się przez Discord',
+    'discord_email_unverified' => 'Discord nie potwierdził Twojego adresu e-mail. Zweryfikuj e-mail w ustawieniach Discorda i spróbuj ponownie.',
+    'discord_not_member' => 'Twoje konto Discord nie może się tutaj zalogować. Dołącz do wymaganego serwera Discord (z wymaganą rolą) i spróbuj ponownie.',
 
     'login' => [
         'title' => 'Zaloguj się do TryPost',

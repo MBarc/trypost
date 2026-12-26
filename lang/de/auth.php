@@ -62,6 +62,10 @@ return [
     'github_login' => 'Mit GitHub anmelden',
     'github_signup' => 'Mit GitHub registrieren',
     'github_email_unavailable' => 'Deine E-Mail-Adresse konnte nicht von GitHub abgerufen werden. Mache deine GitHub-E-Mail-Adresse öffentlich oder erteile die Berechtigung für den E-Mail-Zugriff und versuche es dann erneut.',
+    'discord_login' => 'Mit Discord anmelden',
+    'discord_signup' => 'Mit Discord registrieren',
+    'discord_email_unverified' => 'Discord hat deine E-Mail-Adresse nicht bestätigt. Bestätige deine E-Mail in den Discord-Einstellungen und versuche es erneut.',
+    'discord_not_member' => 'Dein Discord-Konto darf sich hier nicht anmelden. Tritt dem erforderlichen Discord-Server bei (mit der erforderlichen Rolle) und versuche es erneut.',
 
     'login' => [
         'title' => 'Bei TryPost anmelden',

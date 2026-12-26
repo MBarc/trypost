@@ -62,6 +62,10 @@ return [
     'github_login' => 'Войти через GitHub',
     'github_signup' => 'Зарегистрироваться через GitHub',
     'github_email_unavailable' => 'Не удалось получить ваш email из GitHub. Сделайте email в GitHub публичным или предоставьте доступ к email, затем попробуйте снова.',
+    'discord_login' => 'Войти через Discord',
+    'discord_signup' => 'Зарегистрироваться через Discord',
+    'discord_email_unverified' => 'Discord не подтвердил ваш адрес электронной почты. Подтвердите почту в настройках Discord и повторите попытку.',
+    'discord_not_member' => 'Вашему аккаунту Discord вход здесь не разрешён. Вступите в нужный сервер Discord (с нужной ролью) и повторите попытку.',
 
     'login' => [
         'title' => 'Вход в TryPost',

@@ -62,6 +62,10 @@ return [
     'github_login' => '使用 GitHub 登录',
     'github_signup' => '使用 GitHub 注册',
     'github_email_unavailable' => '无法从 GitHub 获取你的邮箱。请将你的 GitHub 邮箱设为公开，或授予邮箱权限后重试。',
+    'discord_login' => '使用 Discord 登录',
+    'discord_signup' => '使用 Discord 注册',
+    'discord_email_unverified' => 'Discord 未确认你的邮箱地址。请在 Discord 设置中验证邮箱后重试。',
+    'discord_not_member' => '你的 Discord 账号无权在此登录。请加入所需的 Discord 服务器（并拥有所需角色）后重试。',
 
     'login' => [
         'title' => '登录 TryPost',

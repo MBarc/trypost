@@ -222,3 +222,39 @@ test('click ids and utm parameters are both saved when present together', functi
         'gclid' => 'mixed-click',
     ]);
 });
+
+test('discord registration saves ad click ids captured before the oauth round-trip', function () {
+    enableDiscordAuth();
+    $clickIds = ['gclid' => 'dc-gclid', 'rdt_cid' => 'dc-rdt'];
+
+    $this->get(route('auth.discord.redirect', $clickIds));
+
+    fakeDiscordGuilds();
+    fakeDiscordSocialite('dc-click-user', 'discord-click@example.com', name: 'Discord Click');
+
+    $this->get(route('auth.discord.callback'))
+        ->assertRedirect(route('app.welcome', absolute: false));
+
+    $this->assertDatabaseHas('users', [
+        'email' => 'discord-click@example.com',
+        ...$clickIds,
+    ]);
+});
+
+test('existing discord user login consumes the click id session so it does not leak to a later signup', function () {
+    enableDiscordAuth();
+    User::factory()->create([
+        'email' => 'existing-dc-click@example.com',
+        'discord_id' => 'dc-existing-click',
+    ]);
+
+    $this->get(route('auth.discord.redirect', ['gclid' => 'stale-dc-click']));
+
+    fakeDiscordGuilds();
+    fakeDiscordSocialite('dc-existing-click', 'existing-dc-click@example.com');
+
+    $this->get(route('auth.discord.callback'))
+        ->assertRedirect(route('app.calendar'));
+
+    expect(session()->get('attribution_parameters'))->toBeNull();
+});

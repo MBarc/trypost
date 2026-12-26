@@ -62,6 +62,10 @@ return [
     'github_login' => 'تسجيل الدخول عبر GitHub',
     'github_signup' => 'التسجيل عبر GitHub',
     'github_email_unavailable' => 'تعذر جلب بريدك الإلكتروني من GitHub. اجعل بريدك على GitHub عامًا أو امنح نطاق الوصول إلى البريد، ثم حاول مرة أخرى.',
+    'discord_login' => 'تسجيل الدخول عبر Discord',
+    'discord_signup' => 'التسجيل عبر Discord',
+    'discord_email_unverified' => 'لم يؤكد Discord عنوان بريدك الإلكتروني. تحقّق من بريدك في إعدادات Discord ثم حاول مرة أخرى.',
+    'discord_not_member' => 'حسابك على Discord غير مسموح له بتسجيل الدخول هنا. انضم إلى خادم Discord المطلوب (بالدور المطلوب) ثم حاول مرة أخرى.',
 
     'login' => [
         'title' => 'تسجيل الدخول إلى TryPost',

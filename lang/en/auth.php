@@ -62,6 +62,10 @@ return [
     'github_login' => 'Log in with GitHub',
     'github_signup' => 'Sign up with GitHub',
     'github_email_unavailable' => 'Unable to retrieve your email from GitHub. Make your GitHub email public or grant the email scope, then try again.',
+    'discord_login' => 'Log in with Discord',
+    'discord_signup' => 'Sign up with Discord',
+    'discord_email_unverified' => 'Discord did not confirm your email address. Verify your email in Discord\'s settings, then try again.',
+    'discord_not_member' => 'Your Discord account is not allowed to sign in here. Join the required Discord server (with the required role), then try again.',
 
     'login' => [
         'title' => 'Log in to TryPost',

@@ -9,6 +9,7 @@ import {
     IconUsers,
 } from '@tabler/icons-vue';
 import Claude from '@thesvg/vue/claude';
+import Discord from '@thesvg/vue/discord';
 import Github from '@thesvg/vue/github';
 import Google from '@thesvg/vue/google';
 import ProductHunt from '@thesvg/vue/product-hunt';
@@ -46,6 +47,7 @@ const network = (platform: PlatformValue): BreakdownArt => ({ platform, tint: ''
 const SIGNUP_METHOD_ART: Record<string, BreakdownArt> = {
     google: brand(Google),
     github: brand(Github),
+    discord: brand(Discord),
     email: brand(IconMail),
 };
 

@@ -669,3 +669,14 @@ test('a profile link to a tab opens it and loads its data right after the page',
             ->missing('workspaces')
             ->missing('posts'));
 });
+
+test('the overview of a user who signs in with Discord lists it as a sign-in method', function () {
+    $user = User::factory()->create(['password' => null, 'discord_id' => 'dc-1']);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.users.show', $user))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('overview.sign_in.methods', ['discord']),
+        );
+});

@@ -175,3 +175,63 @@ test('authenticated callback rejects when google account is already linked to an
     expect($me->fresh()->google_id)->toBeNull();
     $this->assertAuthenticatedAs($me);
 });
+
+test('authenticated user can hit the connect-provider route for discord', function () {
+    enableDiscordAuth();
+    $user = User::factory()->create();
+
+    $location = $this->actingAs($user)
+        ->get(route('app.profile.connected-accounts.connect', 'discord'))
+        ->assertRedirect()
+        ->headers->get('Location');
+
+    expect($location)->toContain('discord.com')
+        ->and(urldecode($location))->toContain('scope=identify email guilds');
+});
+
+test('connect-provider route 404s for discord when disabled', function () {
+    config(['trypost.discord_auth_enabled' => false, 'trypost.discord_auth_allowed_guild_ids' => ['guild-allowed']]);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('app.profile.connected-accounts.connect', 'discord'))
+        ->assertNotFound();
+});
+
+test('authenticated callback connects discord to the current user', function () {
+    enableDiscordAuth();
+    $user = User::factory()->create(['email' => 'me@example.com', 'discord_id' => null]);
+    fakeDiscordSocialite('dc-me', 'personal@example.com');
+
+    $this->actingAs($user)
+        ->get(route('auth.discord.callback'))
+        ->assertRedirect(route('app.profile.edit', ['tab' => 'login']))
+        ->assertSessionHas('flash.success');
+
+    expect($user->fresh()->discord_id)->toBe('dc-me');
+    expect(User::where('email', 'personal@example.com')->exists())->toBeFalse();
+    $this->assertAuthenticatedAs($user);
+});
+
+test('authenticated callback rejects when discord account is already linked to another user', function () {
+    enableDiscordAuth();
+    User::factory()->create(['discord_id' => 'dc-taken']);
+    $me = User::factory()->create(['email' => 'me@example.com', 'discord_id' => null]);
+    fakeDiscordSocialite('dc-taken', 'me@example.com');
+
+    $this->actingAs($me)
+        ->get(route('auth.discord.callback'))
+        ->assertRedirect(route('app.profile.edit', ['tab' => 'login']))
+        ->assertSessionHas('flash.error');
+
+    expect($me->fresh()->discord_id)->toBeNull();
+});
+
+test('a user can disconnect discord when they still have a password', function () {
+    $user = User::factory()->create(['discord_id' => 'dc-me']);
+
+    $this->actingAs($user)
+        ->delete(route('app.profile.connected-accounts.destroy', 'discord'))
+        ->assertSessionHas('flash.success');
+
+    expect($user->fresh()->discord_id)->toBeNull();
+});

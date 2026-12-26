@@ -10,6 +10,7 @@ import {
     IconSun,
     IconWorld,
 } from '@tabler/icons-vue';
+import Discord from '@thesvg/vue/discord';
 import Github from '@thesvg/vue/github';
 import Google from '@thesvg/vue/google';
 import { computed, type Component } from 'vue';
@@ -36,6 +37,7 @@ const props = defineProps<{
 const SIGN_IN_METHODS: Record<SignInMethod, { label: string; icon: Component; iconClass?: string }> = {
     google: { label: 'Google', icon: Google },
     github: { label: 'GitHub', icon: Github, iconClass: 'text-foreground [&_path]:fill-current' },
+    discord: { label: 'Discord', icon: Discord, iconClass: 'text-[#5865f2]' },
     email: { label: 'Email', icon: IconMail, iconClass: 'text-muted-foreground' },
 };
 

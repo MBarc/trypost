@@ -65,7 +65,7 @@ test('a blocked user cannot use the MCP server', function () {
         ->assertJsonPath('message', __('auth.blocked'));
 });
 
-test('a blocked user signing in with Google or GitHub sees the suspension screen', function (string $driver, string $callback) {
+test('a blocked user signing in with Google, GitHub or Discord sees the suspension screen', function (string $driver, string $callback) {
     config([
         'trypost.google_auth_enabled' => true,
         'trypost.github_auth_enabled' => true,
@@ -78,6 +78,9 @@ test('a blocked user signing in with Google or GitHub sees the suspension screen
 
     $socialiteUser = new SocialiteUser;
     $socialiteUser->map(['id' => 'blocked-oauth', 'name' => 'Blocked', 'email' => 'blocked@example.com']);
+    $socialiteUser->setRaw(['verified' => true])->token = 'discord-user-token';
+    enableDiscordAuth();
+    fakeDiscordGuilds();
     Socialite::shouldReceive('driver')->with($driver)->andReturn($socialiteDriver = Mockery::mock());
     $socialiteDriver->shouldReceive('user')->andReturn($socialiteUser);
 
@@ -89,6 +92,7 @@ test('a blocked user signing in with Google or GitHub sees the suspension screen
 })->with([
     'google' => ['google-auth', 'auth.google.callback'],
     'github' => ['github', 'auth.github.callback'],
+    'discord' => ['discord-auth', 'auth.discord.callback'],
 ]);
 
 test('stopping after the admin account was deleted signs the person out instead of leaving them in as the customer', function () {

@@ -62,6 +62,10 @@ return [
     'github_login' => 'GitHub でログイン',
     'github_signup' => 'GitHub で登録',
     'github_email_unavailable' => 'GitHub からメールアドレスを取得できませんでした。GitHub のメールアドレスを公開するか、email スコープを許可してから、もう一度お試しください。',
+    'discord_login' => 'Discord でログイン',
+    'discord_signup' => 'Discord で登録',
+    'discord_email_unverified' => 'Discord でメールアドレスが確認されていません。Discord の設定でメールアドレスを認証してから、もう一度お試しください。',
+    'discord_not_member' => 'この Discord アカウントではここにログインできません。必要な Discord サーバーに（必要なロールで）参加してから、もう一度お試しください。',
 
     'login' => [
         'title' => 'TryPost にログイン',

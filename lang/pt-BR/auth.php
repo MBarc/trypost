@@ -62,6 +62,10 @@ return [
     'github_login' => 'Entrar com GitHub',
     'github_signup' => 'Cadastrar com GitHub',
     'github_email_unavailable' => 'Não foi possível obter seu e-mail do GitHub. Torne seu e-mail público ou conceda a permissão de e-mail e tente novamente.',
+    'discord_login' => 'Entrar com Discord',
+    'discord_signup' => 'Cadastrar com Discord',
+    'discord_email_unverified' => 'O Discord não confirmou seu endereço de e-mail. Verifique seu e-mail nas configurações do Discord e tente novamente.',
+    'discord_not_member' => 'Sua conta do Discord não tem permissão para entrar aqui. Entre no servidor do Discord exigido (com o cargo exigido) e tente novamente.',
 
     'login' => [
         'title' => 'Entrar no TryPost',

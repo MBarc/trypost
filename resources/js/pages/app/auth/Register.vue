@@ -45,7 +45,8 @@ const page = usePage();
 const hasSocial = computed(
     () =>
         Boolean(page.props.googleAuthEnabled) ||
-        Boolean(page.props.githubAuthEnabled),
+        Boolean(page.props.githubAuthEnabled) ||
+        Boolean(page.props.discordAuthEnabled),
 );
 </script>
 

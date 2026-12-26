@@ -82,6 +82,14 @@ return [
         'redirect' => env('GITHUB_AUTH_CALLBACK'),
     ],
 
+    // Discord OAuth (used for login/signup) - separate from the 'discord'
+    // channel bot authorization; same Discord application, own redirect URL.
+    'discord-auth' => [
+        'client_id' => env('DISCORD_CLIENT_ID'),
+        'client_secret' => env('DISCORD_CLIENT_SECRET'),
+        'redirect' => env('DISCORD_AUTH_CALLBACK'),
+    ],
+
     // Facebook Pages
     'facebook' => [
         'client_id' => env('FACEBOOK_CLIENT_ID'),

@@ -14,11 +14,15 @@ use Illuminate\Support\Facades\Queue;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 
-beforeEach(fn () => config([
-    'trypost.self_hosted' => false,
-    'trypost.google_auth_enabled' => true,
-    'trypost.github_auth_enabled' => true,
-]));
+beforeEach(function () {
+    config([
+        'trypost.self_hosted' => false,
+        'trypost.google_auth_enabled' => true,
+        'trypost.github_auth_enabled' => true,
+    ]);
+    enableDiscordAuth();
+    fakeDiscordGuilds();
+});
 
 test('email registration stores the zone, week start and clock the browser reported', function () {
     $this->post(route('register.store'), [
@@ -70,6 +74,12 @@ test('email registration rejects a week start or clock outside the allowed value
 
 function signupPreferencesSocialite(string $driver, string $id, string $email): void
 {
+    if ($driver === 'discord-auth') {
+        fakeDiscordSocialite($id, $email, name: 'Social Signup');
+
+        return;
+    }
+
     $socialiteUser = new SocialiteUser;
     $socialiteUser->id = $id;
     $socialiteUser->name = 'Social Signup';
@@ -116,6 +126,7 @@ test('social signup maps a legacy time zone alias to its canonical identifier', 
 })->with([
     'google' => ['google', 'google-auth'],
     'github' => ['github', 'github'],
+    'discord' => ['discord', 'discord-auth'],
 ])->with([
     'Calcutta' => ['Asia/Calcutta', 'Asia/Kolkata'],
     'missing from PHP\'s list' => ['Canada/East-Saskatchewan', 'America/Regina'],
@@ -165,6 +176,7 @@ test('social signup stores the language sent to the OAuth start and pushes it to
 })->with([
     'google' => ['google', 'google-auth'],
     'github' => ['github', 'github'],
+    'discord' => ['discord', 'discord-auth'],
 ]);
 
 test('social signup with an unsupported or missing language falls back to the default', function (string $network, string $driver, array $query) {
@@ -177,12 +189,13 @@ test('social signup with an unsupported or missing language falls back to the de
 })->with([
     'google' => ['google', 'google-auth'],
     'github' => ['github', 'github'],
+    'discord' => ['discord', 'discord-auth'],
 ])->with([
     'unsupported' => [['locale' => 'fi']],
     'missing' => [[]],
 ]);
 
-test('an existing user logging in with google or github keeps the language they already have', function (string $network, string $driver, string $idColumn) {
+test('an existing user logging in with google, github or discord keeps the language they already have', function (string $network, string $driver, string $idColumn) {
     User::factory()->create(['email' => "{$network}-returning-locale@example.com", $idColumn => "{$network}-returning-locale", 'locale' => Locale::Japanese]);
 
     $this->get(route("auth.{$network}.redirect", ['locale' => 'pt-BR']));
@@ -194,6 +207,7 @@ test('an existing user logging in with google or github keeps the language they 
 })->with([
     'google' => ['google', 'google-auth', 'google_id'],
     'github' => ['github', 'github', 'github_id'],
+    'discord' => ['discord', 'discord-auth', 'discord_id'],
 ]);
 
 function signupPreferencesInvite(string $email): Invite
@@ -237,4 +251,5 @@ test('an invited social signup stores the language sent to the OAuth start', fun
 })->with([
     'google' => ['google', 'google-auth'],
     'github' => ['github', 'github'],
+    'discord' => ['discord', 'discord-auth'],
 ]);

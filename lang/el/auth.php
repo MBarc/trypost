@@ -62,6 +62,10 @@ return [
     'github_login' => 'Σύνδεση με GitHub',
     'github_signup' => 'Εγγραφή με GitHub',
     'github_email_unavailable' => 'Δεν ήταν δυνατή η ανάκτηση του email σας από το GitHub. Κάντε δημόσιο το email σας στο GitHub ή παραχωρήστε το scope email και δοκιμάστε ξανά.',
+    'discord_login' => 'Σύνδεση με Discord',
+    'discord_signup' => 'Εγγραφή με Discord',
+    'discord_email_unverified' => 'Το Discord δεν επιβεβαίωσε τη διεύθυνση email σας. Επαληθεύστε το email σας στις ρυθμίσεις του Discord και δοκιμάστε ξανά.',
+    'discord_not_member' => 'Ο λογαριασμός σας στο Discord δεν επιτρέπεται να συνδεθεί εδώ. Γίνετε μέλος του απαιτούμενου διακομιστή Discord (με τον απαιτούμενο ρόλο) και δοκιμάστε ξανά.',
 
     'login' => [
         'title' => 'Σύνδεση στο TryPost',

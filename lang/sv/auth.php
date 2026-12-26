@@ -62,6 +62,10 @@ return [
     'github_login' => 'Logga in med GitHub',
     'github_signup' => 'Registrera dig med GitHub',
     'github_email_unavailable' => 'Det gick inte att hämta din e-postadress från GitHub. Gör din e-postadress publik på GitHub eller ge behörighet för e-post, och försök igen.',
+    'discord_login' => 'Logga in med Discord',
+    'discord_signup' => 'Registrera dig med Discord',
+    'discord_email_unverified' => 'Discord bekräftade inte din e-postadress. Verifiera din e-post i Discords inställningar och försök igen.',
+    'discord_not_member' => 'Ditt Discord-konto får inte logga in här. Gå med i den obligatoriska Discord-servern (med den obligatoriska rollen) och försök igen.',
 
     'login' => [
         'title' => 'Logga in på TryPost',

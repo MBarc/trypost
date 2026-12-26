@@ -62,6 +62,10 @@ return [
     'github_login' => 'Accedi con GitHub',
     'github_signup' => 'Registrati con GitHub',
     'github_email_unavailable' => 'Impossibile recuperare la tua email da GitHub. Rendi pubblica la tua email GitHub o concedi l\'ambito email, poi riprova.',
+    'discord_login' => 'Accedi con Discord',
+    'discord_signup' => 'Registrati con Discord',
+    'discord_email_unverified' => 'Discord non ha confermato il tuo indirizzo email. Verifica la tua email nelle impostazioni di Discord e riprova.',
+    'discord_not_member' => 'Il tuo account Discord non è autorizzato ad accedere qui. Unisciti al server Discord richiesto (con il ruolo richiesto) e riprova.',
 
     'login' => [
         'title' => 'Accedi a TryPost',
