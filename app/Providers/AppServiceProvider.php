@@ -62,6 +62,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Cashier\Cashier;
@@ -101,11 +102,24 @@ class AppServiceProvider extends ServiceProvider
         $this->configurePostHog();
         $this->configureRateLimiting();
         $this->configureSocialite();
+        $this->configureUrlScheme();
 
         Cashier::useCustomerModel(Account::class);
         Cashier::useSubscriptionModel(Subscription::class);
         Cashier::useSubscriptionItemModel(SubscriptionItem::class);
         Cashier::keepPastDueSubscriptionsActive();
+    }
+
+    /**
+     * An https APP_URL means every URL the app writes is https, even when the
+     * request reached it from a proxy that is not in TRUSTED_PROXIES. Without
+     * this, Laravel ignores that proxy's X-Forwarded-Proto, writes http://
+     * script and style tags into an https page, and the browser blocks them
+     * as mixed content: a blank white page with no server error.
+     */
+    public function configureUrlScheme(): void
+    {
+        URL::forceScheme(str_starts_with((string) config('app.url'), 'https://') ? 'https' : null);
     }
 
     /**
