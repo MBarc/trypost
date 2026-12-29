@@ -21,7 +21,10 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useActiveChannel } from '@/composables/app/useActiveChannel';
-import { orderChannels, useChannelOrder } from '@/composables/app/useChannelOrder';
+import {
+    orderChannels,
+    useChannelOrder,
+} from '@/composables/app/useChannelOrder';
 import { useCommandPalette } from '@/composables/app/useCommandPalette';
 import { useConnectChannelDialog } from '@/composables/app/useConnectChannelDialog';
 import { useNetworkConnect } from '@/composables/app/useNetworkConnect';
@@ -56,7 +59,11 @@ const connectablePlatforms = computed(
 );
 const suggestedPlatforms = computed(() =>
     SUGGESTED_PLATFORMS.filter((platform) =>
-        connectablePlatforms.value.some((connectable) => connectable.value === platform),
+        connectablePlatforms.value.some(
+            (connectable) =>
+                connectable.value === platform &&
+                connectable.configured !== false,
+        ),
     ),
 );
 const { startConnect } = useNetworkConnect(() => connectablePlatforms.value);
@@ -65,7 +72,9 @@ const isCollapsedRail = computed(
     () => sidebarState.value === 'collapsed' && !sidebarIsMobile.value,
 );
 const initialShownCount = (): number => {
-    const position = channels.value.findIndex((channel) => isActiveChannel(channel.id));
+    const position = channels.value.findIndex((channel) =>
+        isActiveChannel(channel.id),
+    );
 
     if (position === -1) {
         return CHANNELS_PER_PAGE;
@@ -76,7 +85,9 @@ const initialShownCount = (): number => {
 
 const shownCount = ref(initialShownCount());
 const shownChannels = computed(() => channels.value.slice(0, shownCount.value));
-const hasHiddenChannels = computed(() => shownCount.value < channels.value.length);
+const hasHiddenChannels = computed(
+    () => shownCount.value < channels.value.length,
+);
 
 const showMoreChannels = (): void => {
     shownCount.value += CHANNELS_PER_PAGE;
@@ -84,10 +95,14 @@ const showMoreChannels = (): void => {
 
 const channelList = useTemplateRef('channelList');
 
-useInfiniteScroll(computed(() => unrefElement(channelList)), showMoreChannels, {
-    distance: 200,
-    canLoadMore: () => hasHiddenChannels.value,
-});
+useInfiniteScroll(
+    computed(() => unrefElement(channelList)),
+    showMoreChannels,
+    {
+        distance: 200,
+        canLoadMore: () => hasHiddenChannels.value,
+    },
+);
 
 const { vSortableChannel, vSortableChannelList, onHandleKeydown, dragPreview } =
     useChannelOrder({
@@ -100,9 +115,7 @@ const reorderable = computed(
 const isDragged = (channel: SidebarChannel): boolean =>
     channel.id === dragPreview.value?.channelId;
 
-const draggedChannel = computed(
-    () => channels.value.find(isDragged) ?? null,
-);
+const draggedChannel = computed(() => channels.value.find(isDragged) ?? null);
 const placeholderStyle = computed(() => ({
     height: `${dragPreview.value?.height ?? 0}px`,
 }));
@@ -125,7 +138,9 @@ const listEntries = computed<ChannelListEntry[]>(() => {
     const anchor = shownChannels.value.filter((channel) => !isDragged(channel))[
         preview.index
     ];
-    const position = anchor ? shownChannels.value.indexOf(anchor) : entries.length;
+    const position = anchor
+        ? shownChannels.value.indexOf(anchor)
+        : entries.length;
 
     entries.splice(position, 0, { key: 'placeholder', channel: null });
 
@@ -161,7 +176,8 @@ const reconnect = (channel: SidebarChannel): void => {
                 data-testid="sidebar-channels-label"
             >
                 <template v-if="hasChannels"
-                    >{{ $t('sidebar.channels') }} · {{ channels.length }}</template
+                    >{{ $t('sidebar.channels') }} ·
+                    {{ channels.length }}</template
                 >
                 <template v-else-if="canManageAccounts">{{
                     $t('sidebar.connect_channels')
@@ -196,7 +212,9 @@ const reconnect = (channel: SidebarChannel): void => {
                         data-testid="sidebar-channels-search-tooltip"
                     >
                         {{ $t('sidebar.search_channels') }}
-                        <KbdGroup data-testid="sidebar-channels-search-shortcut">
+                        <KbdGroup
+                            data-testid="sidebar-channels-search-shortcut"
+                        >
                             <Kbd>{{ MODIFIER_KEY_LABEL }}</Kbd>
                             <Kbd>K</Kbd>
                         </KbdGroup>
@@ -259,10 +277,7 @@ const reconnect = (channel: SidebarChannel): void => {
             class="relative -mx-4 mt-1 flex min-h-0 w-auto min-w-0 flex-col gap-2 overflow-y-auto px-4 pb-4 group-data-[collapsible=icon]:-mx-2.5 group-data-[collapsible=icon]:px-2.5"
             data-testid="sidebar-channels-list"
         >
-            <SidebarMenuItem
-                v-if="!hasChannels"
-                key="empty"
-            >
+            <SidebarMenuItem v-if="!hasChannels" key="empty">
                 <div
                     v-if="canManageAccounts"
                     class="flex items-center gap-2 px-2 pt-1 pb-2"
@@ -279,7 +294,11 @@ const reconnect = (channel: SidebarChannel): void => {
                                 :data-testid="`sidebar-channels-empty-connect-${platform}`"
                                 @click="startConnect(platform)"
                             >
-                                <PlatformLogo :size="18" :title="null" :platform="platform" />
+                                <PlatformLogo
+                                    :size="18"
+                                    :title="null"
+                                    :platform="platform"
+                                />
                             </button>
                         </TooltipTrigger>
                         <TooltipContent side="top">
@@ -312,10 +331,7 @@ const reconnect = (channel: SidebarChannel): void => {
                 </p>
             </SidebarMenuItem>
 
-            <template
-                v-for="{ key, channel } in listEntries"
-                :key="key"
-            >
+            <template v-for="{ key, channel } in listEntries" :key="key">
                 <li
                     v-if="channel === null"
                     aria-hidden="true"

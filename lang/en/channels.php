@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'not_configured' => 'Not set up yet',
     'title' => 'Channels',
     'description' => 'Manage this workspace\'s connected channels.',
     'connect' => 'Connect channel',

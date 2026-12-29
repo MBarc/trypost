@@ -569,6 +569,44 @@ enum Platform: string
     }
 
     /**
+     * Whether the credentials this platform's connect flow needs are set (an
+     * OAuth client ID, or the shared bot token for Telegram). Bluesky and
+     * Mastodon need none. An enabled platform that is not configured shows its
+     * card as "not set up yet" instead of sending people to a broken OAuth page.
+     */
+    public function isConfigured(): bool
+    {
+        $key = match ($this) {
+            self::LinkedIn, self::LinkedInPage => 'services.linkedin-openid.client_id',
+            self::X => 'services.x.client_id',
+            self::TikTok => 'services.tiktok.client_id',
+            self::YouTube => 'services.google.client_id',
+            self::Facebook, self::InstagramFacebook => 'services.facebook.client_id',
+            self::Instagram => 'services.instagram.client_id',
+            self::Threads => 'services.threads.client_id',
+            self::Pinterest => 'services.pinterest.client_id',
+            self::Discord => 'services.discord.client_id',
+            self::GoogleBusiness => 'services.google-business.client_id',
+            self::Telegram => 'trypost.platforms.telegram.bot_token',
+            self::Bluesky, self::Mastodon => null,
+        };
+
+        return $key === null || filled(config($key));
+    }
+
+    /**
+     * The unified network card is set up when any enabled variant is.
+     */
+    private function isConnectConfigured(): bool
+    {
+        return match ($this) {
+            self::LinkedIn => collect([self::LinkedIn, self::LinkedInPage])->contains(fn (self $p): bool => $p->isEnabled() && $p->isConfigured()),
+            self::Instagram => collect([self::Instagram, self::InstagramFacebook])->contains(fn (self $p): bool => $p->isEnabled() && $p->isConfigured()),
+            default => $this->isConfigured(),
+        };
+    }
+
+    /**
      * OAuth entry points for the Instagram connect dialog. Only enabled methods
      * are returned so self-hosters who disable one variant do not see that option.
      *
@@ -583,7 +621,7 @@ enum Platform: string
     }
 
     /**
-     * @return list<array{value: string, label: string, network: string, analytics: bool, text_only: bool, media_types: list<string>, connect_methods?: list<string>}>
+     * @return list<array{value: string, label: string, network: string, analytics: bool, text_only: bool, media_types: list<string>, configured: bool, connect_methods?: list<string>}>
      */
     public static function connectableOptions(): array
     {
@@ -598,6 +636,7 @@ enum Platform: string
                     'analytics' => $platform->isIncludedInAnalytics(),
                     'text_only' => $platform->supportsTextOnly(),
                     'media_types' => array_map(fn (MediaType $type): string => $type->value, $platform->allowedMediaTypes()),
+                    'configured' => $platform->isConnectConfigured(),
                 ];
 
                 if ($platform === self::Instagram) {

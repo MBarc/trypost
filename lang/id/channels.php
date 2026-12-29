@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'not_configured' => 'Not set up yet',
     'title' => 'Channel',
     'description' => 'Kelola channel terhubung di workspace ini.',
     'connect' => 'Hubungkan channel',

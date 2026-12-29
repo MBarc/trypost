@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'not_configured' => 'Not set up yet',
     'title' => '채널',
     'description' => '이 워크스페이스의 채널을 관리하세요.',
     'connect' => '채널 연결',

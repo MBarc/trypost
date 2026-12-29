@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'not_configured' => 'Not set up yet',
     'title' => '频道',
     'description' => '管理此工作区的频道。',
     'connect' => '连接频道',

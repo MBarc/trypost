@@ -30,9 +30,14 @@ const emit = defineEmits<{
         >
             <button
                 type="button"
-                class="flex w-full cursor-pointer flex-col items-center gap-4 rounded-lg border border-border bg-card px-3 pt-6 pb-5 text-center transition-shadow duration-150 ease-out hover:shadow-[0_3px_14px_-12px_var(--subtle-foreground)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring sm:px-4 sm:pt-[39px] sm:pb-6"
+                class="flex w-full cursor-pointer flex-col items-center gap-4 rounded-lg border border-border bg-card px-3 pt-6 pb-5 text-center transition-shadow duration-150 ease-out hover:shadow-[0_3px_14px_-12px_var(--subtle-foreground)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:pt-[39px] sm:pb-6"
                 :data-testid="`connect-channel-${platform.value}`"
-                @click="emit('select', platform.value)"
+                :disabled="platform.configured === false"
+                :aria-disabled="platform.configured === false"
+                @click="
+                    platform.configured !== false &&
+                    emit('select', platform.value)
+                "
             >
                 <PlatformLogo :platform="platform.value" size="sm" />
                 <span class="flex min-w-0 flex-col gap-1">
@@ -41,6 +46,13 @@ const emit = defineEmits<{
                         >{{ platform.label }}</span
                     >
                     <span
+                        v-if="platform.configured === false"
+                        class="px-1 text-sm leading-5 text-muted-foreground"
+                        :data-testid="`connect-not-configured-${platform.value}`"
+                        >{{ $t('channels.not_configured') }}</span
+                    >
+                    <span
+                        v-else
                         class="px-1 text-base leading-5 text-muted-foreground"
                         >{{ $t(`channels.platforms.${platform.value}`) }}</span
                     >
@@ -53,7 +65,9 @@ const emit = defineEmits<{
                 :aria-label="
                     $t('channels.details.more', { network: platform.label })
                 "
-                :title="$t('channels.details.more', { network: platform.label })"
+                :title="
+                    $t('channels.details.more', { network: platform.label })
+                "
                 :data-testid="`connect-info-${platform.value}`"
                 @click="emit('details', platform.value)"
             >

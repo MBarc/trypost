@@ -12,6 +12,8 @@ export interface AvailablePlatform {
     text_only?: boolean;
     media_types?: MediaType[];
     connect_methods?: string[];
+    /** False when the server has no client ID for it yet. */
+    configured?: boolean;
 }
 
 /** Where a channel stands on its weekly posting goal this week; no goal is null. */

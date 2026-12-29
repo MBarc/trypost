@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'not_configured' => 'Not set up yet',
     'title' => 'القنوات',
     'description' => 'أدر قنوات مساحة العمل هذه.',
     'connect' => 'ربط قناة',

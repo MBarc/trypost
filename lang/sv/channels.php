@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'not_configured' => 'Not set up yet',
     'title' => 'Kanaler',
     'description' => 'Hantera arbetsytans anslutna kanaler.',
     'connect' => 'Anslut kanal',

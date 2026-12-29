@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'not_configured' => 'Not set up yet',
     'title' => 'Canali',
     'description' => 'Gestisci i canali di questo workspace.',
     'connect' => 'Collega canale',

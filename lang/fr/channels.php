@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'not_configured' => 'Not set up yet',
     'title' => 'Canaux',
     'description' => 'Gérez les canaux de cet espace.',
     'connect' => 'Connecter un canal',
