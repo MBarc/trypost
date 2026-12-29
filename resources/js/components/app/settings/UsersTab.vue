@@ -44,8 +44,12 @@ const { canManageTeam } = useWorkspaceAbilities();
 const inviteOpen = defineModel<boolean>('inviteOpen', { default: false });
 const editOpen = ref(false);
 const editing = ref<WorkspaceMember | null>(null);
-const removeMemberModal = ref<InstanceType<typeof ConfirmDeleteModal> | null>(null);
-const cancelInvitationModal = ref<InstanceType<typeof ConfirmDeleteModal> | null>(null);
+const removeMemberModal = ref<InstanceType<typeof ConfirmDeleteModal> | null>(
+    null,
+);
+const cancelInvitationModal = ref<InstanceType<
+    typeof ConfirmDeleteModal
+> | null>(null);
 
 const isManageable = (member: WorkspaceMember): boolean =>
     canManageTeam.value &&
@@ -84,12 +88,102 @@ const editMember = (member: WorkspaceMember): void => {
                             variant="secondary"
                             :data-testid="`member-badge-${member.id}`"
                         >
-                            {{ $t(memberAccessLabelKey(member, member.id === ownerId)) }}
+                            {{
+                                $t(
+                                    memberAccessLabelKey(
+                                        member,
+                                        member.id === ownerId,
+                                    ),
+                                )
+                            }}
                         </Badge>
                     </div>
                     <p class="truncate text-sm text-muted-foreground">
                         {{ member.email }}
                     </p>
+                    <div
+                        v-if="member.permissions !== undefined"
+                        class="flex flex-col gap-1.5 pt-1"
+                        :data-testid="`member-permissions-${member.id}`"
+                    >
+                        <div
+                            v-if="member.discord_roles !== undefined"
+                            class="flex flex-wrap items-center gap-1.5"
+                        >
+                            <span
+                                v-for="role in member.discord_roles"
+                                :key="role.id"
+                                class="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs text-foreground"
+                            >
+                                <span
+                                    class="size-2 rounded-full bg-muted-foreground"
+                                    :style="
+                                        role.color
+                                            ? { backgroundColor: role.color }
+                                            : undefined
+                                    "
+                                />
+                                {{ role.name }}
+                            </span>
+                            <span
+                                v-if="!member.discord_roles_synced_at"
+                                class="text-xs text-muted-foreground"
+                            >
+                                {{
+                                    $t(
+                                        'settings.members.discord_roles.not_synced',
+                                    )
+                                }}
+                            </span>
+                            <span
+                                v-else-if="member.discord_roles.length === 0"
+                                class="text-xs text-muted-foreground"
+                            >
+                                {{
+                                    $t(
+                                        'settings.members.discord_roles.no_roles',
+                                    )
+                                }}
+                            </span>
+                            <Badge
+                                v-if="member.is_admin && member.id !== ownerId"
+                                variant="outline"
+                                :title="
+                                    $t(
+                                        'settings.members.discord_roles.override_help',
+                                    )
+                                "
+                            >
+                                {{
+                                    $t(
+                                        'settings.members.discord_roles.override',
+                                    )
+                                }}
+                            </Badge>
+                        </div>
+                        <p class="text-xs text-muted-foreground">
+                            <span class="font-emphasis"
+                                >{{
+                                    $t(
+                                        `settings.members.discord_roles.sources.${member.permission_source}`,
+                                    )
+                                }}:</span
+                            >
+                            {{
+                                member.permissions.length === 0
+                                    ? $t(
+                                          'settings.members.discord_roles.nothing',
+                                      )
+                                    : member.permissions
+                                          .map((permission) =>
+                                              $t(
+                                                  `settings.members.discord_roles.permissions.${permission}`,
+                                              ),
+                                          )
+                                          .join(', ')
+                            }}
+                        </p>
+                    </div>
                 </div>
                 <DropdownMenu v-if="isManageable(member)">
                     <DropdownMenuTrigger as-child>
@@ -157,7 +251,9 @@ const editMember = (member: WorkspaceMember): void => {
                     variant="ghost"
                     size="icon"
                     class="shrink-0 text-destructive-text"
-                    :aria-label="$t('settings.members.cancel_invite_modal.action')"
+                    :aria-label="
+                        $t('settings.members.cancel_invite_modal.action')
+                    "
                     @click="
                         cancelInvitationModal?.open({
                             url: destroyInvite.url(invitation.id),
@@ -183,7 +279,9 @@ const editMember = (member: WorkspaceMember): void => {
         <ConfirmDeleteModal
             ref="cancelInvitationModal"
             :title="$t('settings.members.cancel_invite_modal.title')"
-            :description="$t('settings.members.cancel_invite_modal.description')"
+            :description="
+                $t('settings.members.cancel_invite_modal.description')
+            "
             :action="$t('settings.members.cancel_invite_modal.action')"
         />
     </div>

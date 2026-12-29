@@ -548,6 +548,17 @@ return [
     'discord_auth_join_workspace_id' => env('DISCORD_AUTH_JOIN_WORKSPACE_ID'),
 
     /*
+    | Permissions from Discord roles. On, a member's Discord roles in the allowed
+    | servers (read at every Discord login and refreshed by `discord:sync-roles`)
+    | decide what they may do in a workspace, through the role-to-permission
+    | mapping in Settings → Members. The bot token lets the scheduled sync read
+    | the server's roles and members' roles; without it only logins refresh roles.
+    */
+    'discord_role_permissions' => (bool) env('DISCORD_ROLE_PERMISSIONS', false),
+
+    'discord_role_sync_bot_token' => env('DISCORD_ROLE_SYNC_BOT_TOKEN'),
+
+    /*
     |--------------------------------------------------------------------------
     | Social Platforms
     |--------------------------------------------------------------------------

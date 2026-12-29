@@ -6,12 +6,12 @@ import { index as apiKeys } from '@/routes/app/api-keys';
 
 defineProps<{ name: string }>();
 
-const { canManageWorkspace } = useWorkspaceAbilities();
+const { canManageTeam } = useWorkspaceAbilities();
 </script>
 
 <template>
     <Link
-        v-if="canManageWorkspace"
+        v-if="canManageTeam"
         :href="apiKeys.url()"
         class="self-start text-sm text-primary-text underline underline-offset-2 hover:text-primary-text-hover"
         data-testid="integration-manage-keys"

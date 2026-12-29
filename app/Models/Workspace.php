@@ -50,6 +50,14 @@ class Workspace extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /**
+     * @return HasMany<WorkspaceDiscordRolePermission, $this>
+     */
+    public function discordRolePermissions(): HasMany
+    {
+        return $this->hasMany(WorkspaceDiscordRolePermission::class);
+    }
+
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(User::class)

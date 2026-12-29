@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Auth;
 
+use App\Support\Workspace\MemberPermissions;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
@@ -18,9 +19,19 @@ class VerifyDiscordMembership
      */
     public static function scopes(): array
     {
-        return filled(config('trypost.discord_auth_allowed_role_ids'))
+        return self::readsMembers()
             ? ['identify', 'email', 'guilds', 'guilds.members.read']
             : ['identify', 'email', 'guilds'];
+    }
+
+    /**
+     * Member objects (with roles) are read when roles gate sign-in or when
+     * Discord roles decide permissions.
+     */
+    private static function readsMembers(): bool
+    {
+        return filled(config('trypost.discord_auth_allowed_role_ids'))
+            || MemberPermissions::enabled();
     }
 
     /**
@@ -31,19 +42,34 @@ class VerifyDiscordMembership
      */
     public static function execute(string $accessToken): bool
     {
+        return self::check($accessToken)['allowed'];
+    }
+
+    /**
+     * Whether the user may sign in, plus their role ids across the allowed
+     * servers when member objects were read. `role_ids` is null when they were
+     * not read or any server gave an unclear answer (an error other than "not
+     * a member"), so the caller keeps the last known roles.
+     *
+     * @return array{allowed: bool, role_ids: list<string>|null}
+     */
+    public static function check(string $accessToken): array
+    {
         $allowedGuildIds = (array) config('trypost.discord_auth_allowed_guild_ids');
         $allowedRoleIds = (array) config('trypost.discord_auth_allowed_role_ids');
 
         if ($allowedGuildIds === []) {
-            return false;
+            return ['allowed' => false, 'role_ids' => null];
         }
 
         try {
-            return $allowedRoleIds === []
-                ? self::isInAllowedGuild($accessToken, $allowedGuildIds)
-                : self::holdsAllowedRole($accessToken, $allowedGuildIds, $allowedRoleIds);
+            if (! self::readsMembers()) {
+                return ['allowed' => self::isInAllowedGuild($accessToken, $allowedGuildIds), 'role_ids' => null];
+            }
+
+            return self::readMembers($accessToken, $allowedGuildIds, $allowedRoleIds);
         } catch (ConnectionException) {
-            return false;
+            return ['allowed' => false, 'role_ids' => null];
         }
     }
 
@@ -70,28 +96,38 @@ class VerifyDiscordMembership
 
     /**
      * The member endpoint answers only for servers the user is in, so it
-     * proves membership and returns the user's roles there.
+     * proves membership and returns the user's roles there. With roles
+     * listed, one of them is needed in one of the servers.
      *
      * @param  list<string>  $allowedGuildIds
      * @param  list<string>  $allowedRoleIds
+     * @return array{allowed: bool, role_ids: list<string>|null}
      */
-    private static function holdsAllowedRole(string $accessToken, array $allowedGuildIds, array $allowedRoleIds): bool
+    private static function readMembers(string $accessToken, array $allowedGuildIds, array $allowedRoleIds): array
     {
+        $isMember = false;
+        $certain = true;
+        $roleIds = [];
+
         foreach ($allowedGuildIds as $guildId) {
             $response = self::client($accessToken)->get("/users/@me/guilds/{$guildId}/member");
 
             if (! $response->successful()) {
+                $certain = $certain && in_array($response->status(), [403, 404], true);
+
                 continue;
             }
 
-            $roles = collect((array) $response->json('roles'))->map(fn (mixed $id): string => (string) $id);
+            $isMember = true;
 
-            if ($roles->intersect($allowedRoleIds)->isNotEmpty()) {
-                return true;
+            foreach ((array) $response->json('roles') as $roleId) {
+                $roleIds[] = (string) $roleId;
             }
         }
 
-        return false;
+        $allowed = $isMember && ($allowedRoleIds === [] || array_intersect($roleIds, $allowedRoleIds) !== []);
+
+        return ['allowed' => $allowed, 'role_ids' => $certain ? array_values(array_unique($roleIds)) : null];
     }
 
     private static function client(string $accessToken): PendingRequest

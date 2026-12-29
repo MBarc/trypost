@@ -54,7 +54,7 @@ test('members page shows members and invites', function () {
         ->has('workspace')
         ->has('members')
         ->has('members.0', fn ($member) => $member
-            ->hasAll(['id', 'name', 'email', 'photo_url', 'is_admin', 'requires_approval'])
+            ->hasAll(['id', 'name', 'email', 'photo_url', 'is_admin', 'requires_approval', 'permissions', 'permission_source'])
         )
         ->has('invites')
         ->has('owner')

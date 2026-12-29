@@ -8,10 +8,14 @@ use App\Actions\AccessToken\RevokeWorkspaceApiKeys;
 use App\Actions\Invite\CreateInvite;
 use App\Actions\Invite\DeleteInvite;
 use App\Actions\Invite\RemoveMember;
+use App\Enums\Workspace\MemberPermission;
 use App\Http\Requests\App\Invite\StoreWorkspaceInviteRequest;
+use App\Http\Requests\App\Invite\UpdateDiscordRolePermissionsRequest;
 use App\Http\Requests\App\Invite\UpdateWorkspaceMemberRequest;
+use App\Models\DiscordRole;
 use App\Models\Invite;
 use App\Models\User;
+use App\Support\Workspace\MemberPermissions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,6 +30,9 @@ class WorkspaceInviteController extends Controller
 
         $this->authorize('manageTeam', $workspace);
 
+        $rolePermissionsEnabled = MemberPermissions::enabled();
+        $roles = $rolePermissionsEnabled ? DiscordRole::query()->allowed()->get()->keyBy('id') : collect();
+
         return Inertia::render('app/settings/workspace/Members', [
             'workspace' => $workspace,
             'invites' => $workspace->invites()
@@ -33,20 +40,87 @@ class WorkspaceInviteController extends Controller
                 ->get(),
             'members' => $workspace->members()
                 ->get()
-                ->map(fn (User $member): array => [
-                    'id' => $member->id,
-                    'name' => $member->name,
-                    'email' => $member->email,
-                    'photo_url' => $member->photo_url,
-                    'is_admin' => (bool) $member->pivot->is_admin,
-                    'requires_approval' => (bool) $member->pivot->requires_approval,
+                ->map(function (User $member) use ($workspace, $roles, $rolePermissionsEnabled): array {
+                    $access = $member->permissionsThrough($workspace, $member->pivot);
+
+                    return [
+                        'id' => $member->id,
+                        'name' => $member->name,
+                        'email' => $member->email,
+                        'photo_url' => $member->photo_url,
+                        'is_admin' => (bool) $member->pivot->is_admin,
+                        'requires_approval' => (bool) $member->pivot->requires_approval,
+                        ...($rolePermissionsEnabled ? [
+                            'discord_roles' => collect((array) $member->discord_role_ids)
+                                ->map(fn (mixed $id): ?DiscordRole => $roles->get((string) $id))
+                                ->filter()
+                                ->sortByDesc('position')
+                                ->map(fn (DiscordRole $role): array => ['id' => $role->id, 'name' => $role->name, 'color' => $role->hexColor()])
+                                ->values(),
+                            'discord_roles_synced_at' => $member->discord_roles_synced_at?->toIso8601String(),
+                        ] : []),
+                        'permissions' => $access['permissions'],
+                        'permission_source' => $access['source'],
+                    ];
+                }),
+            'rolePermissions' => $rolePermissionsEnabled ? [
+                'can_edit' => $request->user()->can('manageRolePermissions', $workspace),
+                'permissions' => MemberPermission::values(),
+                'roles' => $roles->values()->map(fn (DiscordRole $role): array => [
+                    'id' => $role->id,
+                    'name' => $role->name,
+                    'color' => $role->hexColor(),
+                    'synced_at' => $role->synced_at?->toIso8601String(),
+                    'permissions' => MemberPermission::normalize(
+                        (array) $workspace->discordRolePermissions->firstWhere('discord_role_id', $role->id)?->permissions
+                    ),
                 ]),
+            ] : null,
             'owner' => [
                 'id' => $workspace->account?->owner?->id,
                 'name' => $workspace->account?->owner?->name,
                 'email' => $workspace->account?->owner?->email,
             ],
         ]);
+    }
+
+    /**
+     * Saves which permissions each Discord role grants in this workspace.
+     */
+    public function updateRolePermissions(UpdateDiscordRolePermissionsRequest $request): RedirectResponse
+    {
+        $workspace = $request->user()->currentWorkspace;
+
+        abort_unless(MemberPermissions::enabled(), Response::HTTP_NOT_FOUND);
+        $this->authorize('manageRolePermissions', $workspace);
+
+        $known = DiscordRole::query()->allowed()->pluck('id')->all();
+
+        foreach ((array) $request->validated('roles') as $roleId => $permissions) {
+            $roleId = (string) $roleId;
+
+            if (! in_array($roleId, $known, true)) {
+                continue;
+            }
+
+            $permissions = MemberPermission::normalize((array) $permissions);
+
+            if ($permissions === []) {
+                $workspace->discordRolePermissions()->where('discord_role_id', $roleId)->delete();
+
+                continue;
+            }
+
+            $workspace->discordRolePermissions()->updateOrCreate(
+                ['discord_role_id' => $roleId],
+                ['permissions' => $permissions],
+            );
+        }
+
+        session()->flash('flash.banner', __('settings.members.discord_roles.saved'));
+        session()->flash('flash.bannerStyle', 'success');
+
+        return back();
     }
 
     public function store(StoreWorkspaceInviteRequest $request): RedirectResponse

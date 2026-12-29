@@ -1,14 +1,14 @@
 import { usePage } from '@inertiajs/vue3';
 import {
-    IconLayoutGrid,
+    IconAdjustmentsHorizontal,
     IconBell,
-    IconCoin,
+    IconBuilding,
     IconCode,
-    IconSignature,
+    IconCoin,
+    IconLayoutGrid,
     IconMcp,
     IconPlug,
-    IconBuilding,
-    IconAdjustmentsHorizontal,
+    IconSignature,
     IconTag,
     IconUser,
     IconUsers,
@@ -29,7 +29,10 @@ import { edit as profileEdit } from '@/routes/app/profile';
 import { preferences } from '@/routes/app/settings';
 import { index as signatures } from '@/routes/app/signatures';
 import { index as webhooks } from '@/routes/app/webhooks';
-import { channels, settings as workspaceSettings } from '@/routes/app/workspace';
+import {
+    channels,
+    settings as workspaceSettings,
+} from '@/routes/app/workspace';
 import type { NavItem } from '@/types';
 
 export interface SettingsNavGroup {
@@ -41,7 +44,8 @@ export interface SettingsNavGroup {
 export const useSettingsNavigation = () => {
     const page = usePage();
     const {
-        canManageWorkspace,
+        canManageSettings,
+        canManageTeam,
         canCreatePost,
         canManageAccounts,
         canManageWebhooks,
@@ -105,7 +109,7 @@ export const useSettingsNavigation = () => {
                         'general',
                         workspaceSettings.url(),
                         IconBuilding,
-                        workspace && canManageWorkspace.value,
+                        workspace && canManageSettings.value,
                     ),
                     ...item(
                         'channels',
@@ -118,7 +122,7 @@ export const useSettingsNavigation = () => {
                         'members',
                         members.url(),
                         IconUsers,
-                        workspace && canManageWorkspace.value,
+                        workspace && canManageTeam.value,
                     ),
                     ...item(
                         'integrations',
@@ -160,7 +164,7 @@ export const useSettingsNavigation = () => {
                         'api_keys',
                         apiKeys.url(),
                         IconCode,
-                        workspace && canManageWorkspace.value,
+                        workspace && canManageTeam.value,
                     ),
                     ...item('mcp', mcp.url(), IconMcp, workspace),
                     ...item(

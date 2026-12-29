@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Actions\Auth\JoinDiscordWorkspace;
 use App\Actions\Auth\VerifyDiscordMembership;
+use App\Actions\Discord\SyncDiscordRoles;
 use App\Actions\Invite\SettleAfterInvite;
 use App\Actions\User\CreateUser;
 use App\Enums\Auth\SocialAuthProvider;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Auth\Concerns\PreservesSignupPreferences;
 use App\Http\Controllers\Controller;
 use App\Models\Invite;
 use App\Models\User;
+use App\Support\Workspace\MemberPermissions;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -69,7 +71,9 @@ class DiscordAuthController extends Controller
             ]);
         }
 
-        if (! VerifyDiscordMembership::execute((string) $discordUser->token)) {
+        $membership = VerifyDiscordMembership::check((string) $discordUser->token);
+
+        if (! $membership['allowed']) {
             return redirect()->route('login')->withErrors([
                 'email' => __('auth.discord_not_member'),
             ]);
@@ -79,11 +83,29 @@ class DiscordAuthController extends Controller
             ->orWhere('email', $discordUser->getEmail())
             ->first();
 
-        if ($user) {
-            return $this->loginExistingUser($user, (string) $discordUser->getId());
+        $redirect = $user
+            ? $this->loginExistingUser($user, (string) $discordUser->getId())
+            : $this->registerNewUser($discordUser);
+
+        $this->recordRoles(Auth::user(), $membership['role_ids']);
+
+        return $redirect;
+    }
+
+    /**
+     * Stores the member's Discord roles read at this login, which decide
+     * their permissions when Discord role permissions are on. An unclear read
+     * (null) keeps the last known roles.
+     *
+     * @param  list<string>|null  $roleIds
+     */
+    private function recordRoles(?User $user, ?array $roleIds): void
+    {
+        if ($user === null || $roleIds === null || ! MemberPermissions::enabled() || blank($user->discord_id)) {
+            return;
         }
 
-        return $this->registerNewUser($discordUser);
+        SyncDiscordRoles::store($user, $roleIds);
     }
 
     private function connectToCurrentUser(User $user, string $discordId): RedirectResponse

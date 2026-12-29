@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models\Traits;
 
+use App\Enums\Workspace\MemberPermission;
 use App\Models\Workspace;
+use App\Support\Workspace\MemberPermissions;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
@@ -92,23 +94,39 @@ trait HasWorkspace
     }
 
     /**
-     * The user's access to the workspace from one membership read: the owner is
-     * always an admin, and only a member who is not an admin can need approval.
+     * The user's access to the workspace from one membership read. What each
+     * flag means is decided in MemberPermissions: the owner and admins have
+     * every permission, members get theirs from Discord roles or the pivot.
      * Users outside the workspace get no access and are never gated.
      *
-     * @return array{is_owner: bool, is_admin: bool, requires_approval: bool}
+     * @return array{is_owner: bool, is_admin: bool, requires_approval: bool, permissions: list<string>}
      */
     public function accessIn(Workspace $workspace): array
     {
-        $isOwner = $this->ownsAccountOf($workspace);
-        $pivot = $isOwner ? null : $this->workspacePivot($workspace);
-        $isAdmin = $isOwner || (bool) $pivot?->is_admin;
+        $access = $this->permissionsThrough($workspace, $this->ownsAccountOf($workspace) ? null : $this->workspacePivot($workspace));
 
         return [
-            'is_owner' => $isOwner,
-            'is_admin' => $isAdmin,
-            'requires_approval' => ! $isAdmin && (bool) $pivot?->requires_approval,
+            'is_owner' => $access['is_owner'],
+            'is_admin' => $access['is_admin'],
+            'requires_approval' => $access['requires_approval'],
+            'permissions' => $access['permissions'],
         ];
+    }
+
+    /**
+     * Full access resolution (with where it came from) for an already-loaded
+     * membership pivot; null when the user is not a member.
+     *
+     * @return array{is_owner: bool, is_admin: bool, requires_approval: bool, permissions: list<string>, source: string}
+     */
+    public function permissionsThrough(Workspace $workspace, ?Pivot $pivot): array
+    {
+        return MemberPermissions::resolve($this, $workspace, $pivot);
+    }
+
+    public function hasWorkspacePermission(Workspace $workspace, MemberPermission $permission): bool
+    {
+        return in_array($permission->value, $this->accessIn($workspace)['permissions'], true);
     }
 
     public function isWorkspaceAdmin(Workspace $workspace): bool
@@ -123,7 +141,7 @@ trait HasWorkspace
 
     public function canPublishDirectlyIn(Workspace $workspace): bool
     {
-        return $this->publishesDirectlyThrough($workspace, $this->workspacePivot($workspace));
+        return $this->hasWorkspacePermission($workspace, MemberPermission::PublishDirectly);
     }
 
     /**
@@ -131,13 +149,7 @@ trait HasWorkspace
      */
     public function publishesDirectlyThrough(Workspace $workspace, ?Pivot $pivot): bool
     {
-        if ($this->ownsAccountOf($workspace)) {
-            return true;
-        }
-
-        return $pivot !== null
-            && $workspace->account_id === $this->account_id
-            && ((bool) $pivot->is_admin || ! (bool) $pivot->requires_approval);
+        return in_array(MemberPermission::PublishDirectly->value, $this->permissionsThrough($workspace, $pivot)['permissions'], true);
     }
 
     private function workspacePivot(Workspace $workspace): ?Pivot

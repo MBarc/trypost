@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useGeneratedApiKey } from '@/composables/app/useGeneratedApiKey';
 import { useWorkspaceAbilities } from '@/composables/app/useWorkspaceAbilities';
 
-const { canManageWorkspace } = useWorkspaceAbilities();
+const { canManageTeam } = useWorkspaceAbilities();
 const { generatedKey, generatedDialogOpen, onGeneratedDialogChange } =
     useGeneratedApiKey();
 
@@ -20,7 +20,7 @@ const openCreateDialog = (): void => {
 </script>
 
 <template>
-    <div v-if="canManageWorkspace" class="contents">
+    <div v-if="canManageTeam" class="contents">
         <Button
             type="button"
             data-testid="integration-create-key"

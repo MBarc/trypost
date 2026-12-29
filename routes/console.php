@@ -11,6 +11,7 @@ use App\Console\Commands\Analytics\RankPostingStreaks;
 use App\Console\Commands\Analytics\VerifyYouTubeData;
 use App\Console\Commands\CheckSocialConnections;
 use App\Console\Commands\CheckUpcomingPostConnections;
+use App\Console\Commands\Discord\SyncDiscordRolesCommand;
 use App\Console\Commands\ProcessScheduledPosts;
 use App\Console\Commands\PruneExpiredPostHistoryCommand;
 use App\Console\Commands\PruneTemporaryUploadsCommand;
@@ -51,6 +52,7 @@ Schedule::command(WarnXPostsAtRisk::class)->hourly()->when(WalletBilling::isEnab
 Schedule::command(CheckStaleWalletAutoTopUps::class)->hourly()->when(WalletBilling::isEnabled(...))->withoutOverlapping()->onOneServer();
 Schedule::command(PollRepurposes::class)->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command(PollRssFeeds::class)->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command(SyncDiscordRolesCommand::class)->everyTenMinutes()->when(fn (): bool => (bool) config('trypost.discord_role_permissions') && filled(config('trypost.discord_role_sync_bot_token')))->withoutOverlapping()->onOneServer();
 Schedule::command(SyncPostHogLifecycleStages::class)->hourly()->when(PostHogService::isEnabled(...))->withoutOverlapping()->onOneServer();
 Schedule::command(DispatchAccountDailyAnalytics::class)
     ->dailyAt('02:00')

@@ -74,13 +74,11 @@ const emit = defineEmits<{
 }>();
 
 const page = usePage();
-const { canManageBilling, canManageTeam, canManageWorkspace } =
+const { canManageBilling, canManageTeam, canManageAccounts } =
     useWorkspaceAbilities();
 const selfHosted = computed(() => Boolean(page.props.selfHosted));
-const showBilling = computed(
-    () => canManageBilling.value && !selfHosted.value,
-);
-const showChannels = computed(() => canManageWorkspace.value);
+const showBilling = computed(() => canManageBilling.value && !selfHosted.value);
+const showChannels = computed(() => canManageAccounts.value);
 const planName = computed(() =>
     showBilling.value ? (page.props.auth.plan?.name ?? null) : null,
 );
@@ -120,8 +118,7 @@ const themes = [
 const currentTheme = ref<Theme>(props.user.theme);
 const currentThemeOption = computed(
     () =>
-        themes.find((theme) => theme.value === currentTheme.value) ??
-        themes[2],
+        themes.find((theme) => theme.value === currentTheme.value) ?? themes[2],
 );
 
 const switchTheme = (theme: Theme): void => {
@@ -272,7 +269,9 @@ const supportLinks = [
                     class="size-4 shrink-0 rounded-sm"
                     fallback-class="text-[8px] bg-primary-subtle text-primary-text font-bold"
                 />
-                <span class="min-w-0 truncate">{{ currentWorkspace?.name }}</span>
+                <span class="min-w-0 truncate">{{
+                    currentWorkspace?.name
+                }}</span>
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
                 <DropdownMenuSubContent class="w-64">
@@ -386,7 +385,9 @@ const supportLinks = [
                 }}
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
-                <DropdownMenuSubContent class="w-[306px] max-w-[calc(100vw-2rem)] p-3">
+                <DropdownMenuSubContent
+                    class="w-[306px] max-w-[calc(100vw-2rem)] p-3"
+                >
                     <LanguagePicker
                         :languages="languages"
                         :selected="currentLanguageCode"
@@ -532,7 +533,6 @@ const supportLinks = [
             </DropdownMenuPortal>
         </DropdownMenuSub>
     </DropdownMenuGroup>
-
 
     <DropdownMenuSeparator />
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\Workspace\MemberPermission;
 use App\Models\User;
 use App\Models\Workspace;
 
@@ -26,7 +27,7 @@ class WorkspacePolicy
 
     public function update(User $user, Workspace $workspace): bool
     {
-        return $this->isAdmin($user, $workspace);
+        return $this->has($user, $workspace, MemberPermission::ManageSettings);
     }
 
     public function delete(User $user, Workspace $workspace): bool
@@ -46,22 +47,32 @@ class WorkspacePolicy
 
     public function manageTeam(User $user, Workspace $workspace): bool
     {
+        return $this->has($user, $workspace, MemberPermission::ManageTeam);
+    }
+
+    /**
+     * Editing which Discord role grants what needs every permission (owner,
+     * admin override or an all-permission role), so a partial role can never
+     * widen itself.
+     */
+    public function manageRolePermissions(User $user, Workspace $workspace): bool
+    {
         return $this->isAdmin($user, $workspace);
     }
 
     public function manageAccounts(User $user, Workspace $workspace): bool
     {
-        return $this->isAdmin($user, $workspace);
+        return $this->has($user, $workspace, MemberPermission::ManageAccounts);
     }
 
     public function manageWebhooks(User $user, Workspace $workspace): bool
     {
-        return $this->isAdmin($user, $workspace);
+        return $this->has($user, $workspace, MemberPermission::ManageWebhooks);
     }
 
     public function manageRepurposes(User $user, Workspace $workspace): bool
     {
-        return $this->publishDirectly($user, $workspace);
+        return $this->has($user, $workspace, MemberPermission::ManageRepurposes);
     }
 
     /**
@@ -85,7 +96,7 @@ class WorkspacePolicy
 
     public function inviteMember(User $user, Workspace $workspace): bool
     {
-        return $this->isAdmin($user, $workspace);
+        return $this->has($user, $workspace, MemberPermission::ManageTeam);
     }
 
     public function manageBilling(User $user, Workspace $workspace): bool
@@ -101,6 +112,14 @@ class WorkspacePolicy
     private function isAdmin(User $user, Workspace $workspace): bool
     {
         return $user->isWorkspaceAdmin($workspace);
+    }
+
+    /**
+     * Permissions are resolved in one place, App\Support\Workspace\MemberPermissions.
+     */
+    private function has(User $user, Workspace $workspace, MemberPermission $permission): bool
+    {
+        return $user->hasWorkspacePermission($workspace, $permission);
     }
 
     private function canAccess(User $user, Workspace $workspace): bool

@@ -14,6 +14,7 @@ use App\Models\AnalyticsPublicationDailySnapshot;
 use App\Models\AnalyticsSyncState;
 use App\Models\ChangelogEntry;
 use App\Models\ChangelogEntryView;
+use App\Models\DiscordRole;
 use App\Models\Idea;
 use App\Models\IdeaStage;
 use App\Models\Invite;
@@ -41,6 +42,7 @@ use App\Models\WalletTransaction;
 use App\Models\Webhook;
 use App\Models\WebhookLog;
 use App\Models\Workspace;
+use App\Models\WorkspaceDiscordRolePermission;
 use App\Models\WorkspaceLabel;
 use App\Models\WorkspaceSignature;
 use App\Services\PostHogService;
@@ -151,6 +153,7 @@ class AppServiceProvider extends ServiceProvider
             'analyticsSyncState' => AnalyticsSyncState::class,
             'changelogEntry' => ChangelogEntry::class,
             'changelogEntryView' => ChangelogEntryView::class,
+            'discordRole' => DiscordRole::class,
             'idea' => Idea::class,
             'ideaStage' => IdeaStage::class,
             'invite' => Invite::class,
@@ -178,6 +181,7 @@ class AppServiceProvider extends ServiceProvider
             'webhook' => Webhook::class,
             'webhookLog' => WebhookLog::class,
             'workspace' => Workspace::class,
+            'workspaceDiscordRolePermission' => WorkspaceDiscordRolePermission::class,
             'workspaceLabel' => WorkspaceLabel::class,
             'workspaceSignature' => WorkspaceSignature::class,
         ]);

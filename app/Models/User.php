@@ -50,6 +50,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'google_id',
         'github_id',
         'discord_id',
+        'discord_role_ids',
+        'discord_roles_synced_at',
         'account_id',
         'current_workspace_id',
         'email_verified_at',
@@ -154,6 +156,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     {
         return [
             'email_verified_at' => 'datetime',
+            'discord_role_ids' => 'array',
+            'discord_roles_synced_at' => 'datetime',
             'blocked_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',

@@ -25,6 +25,7 @@ export interface Workspace {
     is_owner?: boolean;
     is_admin?: boolean;
     requires_approval?: boolean;
+    permissions?: string[];
     [key: string]: unknown;
 }
 
